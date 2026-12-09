@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeBalon — Sesli & Yazılı Ruh Hali Eşleşme Platformu</title>
+  <style>
+    :root {
+      --bg-dark: #090d1f;
+      --border-glass: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --komik: linear-gradient(135deg, #facc15, #f97316);
+      --melankolik: linear-gradient(135deg, #38bdf8, #3b82f6);
+      --gece: linear-gradient(135deg, #c084fc, #6366f1);
+      --enerjik: linear-gradient(135deg, #f472b6, #ec4899);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top left, #1e1b4b, #090d1f 60%, #050814);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    header {
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(9, 13, 31, 0.65);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glass);
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 18px; }
+    .legend { display: flex; gap: 14px; font-size: 0.85rem; color: var(--text-muted); }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .inbox-btn {
+      background: rgba(139, 92, 246, 0.25);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .inbox-btn:hover { background: rgba(139, 92, 246, 0.45); }
+
+    /* Ferah Baloncuk Havuzu */
+    #pool {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: floatAnim 7s ease-in-out infinite alternate;
+    }
+
+    .bubble:hover {
+      transform: scale(1.13) !important;
+      box-shadow: 0 0 32px rgba(192, 132, 252, 0.75), inset 0 0 22px rgba(255, 255, 255, 0.55);
+      z-index: 5;
+    }
+
+    @keyframes floatAnim {
+      0% { transform: translate(0px, 0px); }
+      33% { transform: translate(18px, -22px); }
+      66% { transform: translate(-15px, -10px); }
+      100% { transform: translate(12px, 16px); }
+    }
+
+    .bubble.popping {
+      animation: popBlast 0.5s forwards cubic-bezier(0.17, 0.89, 0.32, 1.49) !important;
+      pointer-events: none;
+    }
+
+    @keyframes popBlast {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.5); opacity: 0.85; filter: brightness(1.8); box-shadow: 0 0 45px #fff; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .bubble-user { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+    .bubble-tag { font-size: 0.72rem; background: rgba(0,0,0,0.28); padding: 3px 8px; border-radius: 12px; margin-top: 4px; }
+    .once-badge {
+      position: absolute;
+      top: -6px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
+    }
+
+    .add-btn {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border: 2px solid rgba(255,255,255,0.4);
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(236, 72, 153, 0.55);
+      transition: transform 0.2s;
+      z-index: 20;
+    }
+    .add-btn:hover { transform: translateX(-50%) scale(1.1); }
+
+    /* Sağ Alt Mini AI Robot + Açılır Sohbet Kutusu */
+    .ai-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .ai-chat-panel {
+      width: 330px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: modalIn 0.2s ease-out;
+    }
+
+    .ai-chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .ai-chat-log {
+      height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      user-select: text;
+    }
+
+    .ai-msg {
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      max-width: 88%;
+    }
+    .ai-msg.bot {
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+    .ai-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ai-tag-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .ai-tag-btn:hover { background: rgba(56, 189, 248, 0.25); color: white; }
+
+    .ai-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .ai-input-row input {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+    .ai-send-btn {
+      background: #38bdf8;
+      color: #090d1f;
+      border: none;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .ai-widget {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      max-width: 340px;
+      cursor: pointer;
+    }
+
+    .ai-speech {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #38bdf8;
+      padding: 11px 15px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      color: #e2e8f0;
+    }
+
+    .ai-bot {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+      border: 2px solid rgba(255,255,255,0.5);
+      animation: botBounce 2.5s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes botBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #111827;
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 26px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      position: relative;
+      animation: modalIn 0.25s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin: 10px 0 14px;
+    }
+
+    .content-box {
+      background: rgba(255,255,255,0.05);
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      margin-top: 10px;
+    }
+    .bar {
+      width: 5px;
+      height: 10px;
+      background: #c084fc;
+      border-radius: 4px;
+      animation: wave 0.8s infinite ease-in-out alternate;
+    }
+    .bar:nth-child(2) { animation-delay: 0.1s; height: 22px; }
+    .bar:nth-child(3) { animation-delay: 0.2s; height: 32px; }
+    .bar:nth-child(4) { animation-delay: 0.3s; height: 18px; }
+    .bar:nth-child(5) { animation-delay: 0.4s; height: 28px; }
+    .bar:nth-child(6) { animation-delay: 0.2s; height: 14px; }
+
+    @keyframes wave {
+      from { transform: scaleY(0.4); }
+      to { transform: scaleY(1.2); }
+    }
+
+    .privacy-badge {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+      transition: opacity 0.2s;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+
+    label { display: block; font-size: 0.82rem; color: var(--text-muted); margin: 10px 0 5px; }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    select option { background: #111827; }
+
+    .record-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.05);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .rec-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Özel Sohbet Odası */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-glass);
+      margin-bottom: 12px;
+    }
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .chat-messages {
+      height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      user-select: text;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .msg.them {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-system {
+      align-self: center;
+      font-size: 0.75rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 5px 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .send-btn {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border: none;
+      color: white;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #securityAlert {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #dc2626;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(220, 38, 38, 0.6);
+      display: none;
+      z-index: 100;
+    }
+    /* Altın Sürpriz Marka Balonu */
+.bubble.brand-bubble {
+  border: 2px solid #fbbf24 !important;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.55), inset 0 0 15px rgba(251, 191, 36, 0.25) !important;
+  background: radial-gradient(circle at 30% 30%, rgba(251, 191, 36, 0.35), rgba(15, 23, 42, 0.92)) !important;
+}
+.brand-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+  </style>
+</head>
+<body oncontextmenu="showSecurityAlert(); return false;">
+
+  <div id="securityAlert">⚠️ Gizlilik Koruması: Ses kayıtları kopyalanamaz, indirilemez ve hakları sahibine aittir!</div>
+
+  <header>
+    <div class="logo">🫧 VibeBalon</div>
+    <div class="header-right">
+      <div class="legend">
+        <span><i class="dot" style="background:#facc15"></i> Komik</span>
+        <span><i class="dot" style="background:#38bdf8"></i> Melankolik</span>
+        <span><i class="dot" style="background:#c084fc"></i> Gece Kafası</span>
+        <span><i class="dot" style="background:#f472b6"></i> Enerjik</span>
+      </div>
+      <button class="inbox-btn" onclick="openLastChat()">
+        💬 Mesajlar (<span id="matchCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <main id="pool"></main>
+
+  <button class="add-btn" title="Yeni Baloncuk Bırak" onclick="openCreateModal()">+</button>
+
+  <!-- Sağ Alt Mini AI Robot + Etkileşimli Sohbet Penceresi -->
+  <div class="ai-container">
+    <div class="ai-chat-panel" id="aiChatPanel">
+      <div class="ai-chat-top">
+        <span>🤖 VibeAI Müzik Koçu</span>
+        <button onclick="toggleAiChat()" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;">×</button>
+      </div>
+      <div class="ai-chat-log" id="aiChatLog">
+        <div class="ai-msg bot">Selam! Şu an nasıl hissediyorsun? Bana ruh halini yaz, sana nokta atışı şarkı ve ruh ikizi bulayım 🎧</div>
+      </div>
+      <div class="ai-quick-tags">
+        <button class="ai-tag-btn" onclick="quickAskAi('Sınav stresi var, uykusuzum 😵')">😵 Uykusuz & Stresli</button>
+        <button class="ai-tag-btn" onclick="quickAskAi('Yağmurlu havada hüzünlendim 🌧️')">🌧️ Hüzünlü</button>
+        <button class="ai-tag-btn" onclick="quickAskAi('Enerjim tavan, dans edesim var! ⚡')">⚡ Çok Enerjik</button>
+      </div>
+      <div class="ai-input-row">
+        <input type="text" id="aiUserInput" placeholder="Ruh halini yaz..." onkeydown="if(event.key==='Enter') sendToAi()" />
+        <button class="ai-send-btn" onclick="sendToAi()">Sor</button>
+      </div>
+    </div>
+
+    <div class="ai-widget" onclick="toggleAiChat()" title="AI Robot ile Sohbet Et">
+      <div class="ai-speech" id="aiText">
+        Ruh halini paylaş da senin için nokta atışı bir şarkı seçelim! 🎧 <strong>(Sohbet için tıkla)</strong>
+      </div>
+      <div class="ai-bot">🤖</div>
+    </div>
+  </div>
+
+  <!-- Baloncuk Dinleme / Okuma Penceresi -->
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeViewModal()">×</button>
+      <h3 id="vUser">@Kullanici</h3>
+      <div id="vSongTitle" style="font-size:0.9rem; font-weight:700; color:#38bdf8; margin-bottom:6px;">🎧 Şarkı: Belirtilmedi</div>
+      <div class="music-pill" id="vMusic">🎵 Arka Fon: Dramatik Keman</div>
+      <div class="content-box">
+        <p id="vText"></p>
+        <div class="waveform" id="vWave">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <audio id="vAudio" controls controlsList="nodownload" style="width:100%; margin-top:10px; display:none;"></audio>
+      </div>
+      <!-- Şarkı & İçerik His Yüzdelikleri -->
+<div id="emotionBox" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:12px; margin-bottom:12px;">
+  <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:8px; display:flex; justify-content:space-between;">
+    <span>📊 Uyandırdığı His Oranları</span>
+    <span style="color:#38bdf8;">Canlı Veri</span>
+  </div>
+  <div id="emotionBars" style="display:flex; flex-direction:column; gap:6px;"></div>
+  <div style="display:flex; gap:6px; margin-top:10px; justify-content:center;">
+    <button type="button" onclick="voteEmotion('komik')" style="background:rgba(250,204,21,0.15); border:1px solid #facc15; color:#fef08a; font-size:0.7rem; padding:3px 7px; border-radius:8px; cursor:pointer;">😂 +Komik</button>
+    <button type="button" onclick="voteEmotion('huzun')" style="background:rgba(56,189,248,0.15); border:1px solid #38bdf8; color:#bae6fd; font-size:0.7rem; padding:3px 7px; border-radius:8px; cursor:pointer;">🌧️ +Hüzün</button>
+    <button type="button" onclick="voteEmotion('huzur')" style="background:rgba(192,132,252,0.15); border:1px solid #c084fc; color:#e9d5ff; font-size:0.7rem; padding:3px 7px; border-radius:8px; cursor:pointer;">🌙 +Huzur</button>
+    <button type="button" onclick="voteEmotion('enerji')" style="background:rgba(244,114,182,0.15); border:1px solid #f472b6; color:#fbcfe8; font-size:0.7rem; padding:3px 7px; border-radius:8px; cursor:pointer;">⚡ +Enerji</button>
+  </div>
+</div>
+<div class="privacy-badge">
+        🔒 Bu ses ve içerik koruma altındadır. İndirilemez, kaydedilemez; tüm hakları sahibine aittir.
+      </div>
+<div style="display:flex; gap:10px;">
+  <button type="button" onclick="skipBubble()" style="flex:1; padding:13px; border:1px solid rgba(255,255,255,0.2); border-radius:14px; background:rgba(255,255,255,0.08); color:#cbd5e1; font-weight:700; font-size:0.95rem; cursor:pointer;">
+    💨 Vibe Tutmadı
+  </button>
+  <button class="primary-btn" style="flex:2;" onclick="triggerMatch()">
+    ✨ Vibe Tuttu (Eşleş)
+  </button>
+</div> 
+   </div>
+  
+
+  
+</div>
+
+
+
+  <!-- Yeni Baloncuk Oluşturma Penceresi -->
+  <div class="modal-overlay" id="createModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeCreateModal()">×</button>
+      <h3>🫧 Yeni Ruh Hali Baloncuğu</h3>
+      
+      <label>Takma Adın (Anonim)</label>
+      <input type="text" id="cUser" value="@UykusuzOgrenci" />
+      <label>Dinlediğin Şarkı</label>
+<input type="text" id="cSong" placeholder="Örn: Yalın - Halbuki" />
+
+      <label>Ruh Halin</label>
+      <select id="cMood">
+        <option value="komik">😂 Komik / Kaotik (Sarı)</option>
+        <option value="melankolik">🌧️ Melankolik / Dertli (Mavi)</option>
+        <option value="gece">🌙 Gece Kafası (Mor)</option>
+        <option value="enerjik">⚡ Enerjik / Modu Yüksek (Pembe)</option>
+      </select>
+
+      <label>Arka Plan Fon Müziği</label>
+      <select id="cMusic">
+        <option value="🎻 Dramatik Keman">🎻 Dramatik Keman</option>
+        <option value="🎪 Sirk Müziği (Komik)">🎪 Sirk Müziği (Komik)</option>
+        <option value="🌧️ Yağmur & Lo-fi Piyano">🌧️ Yağmur & Lo-fi Piyano</option>
+        <option value="🎷 Gece Yarısı Caz">🎷 Gece Yarısı Caz</option>
+      </select>
+
+      <label>Kısa Düşüncen (Ses bırakmak istemezsen yazı yaz)</label>
+      <textarea id="cText" rows="2" placeholder="Örn: Vizeye son 2 saat kala konuları yeni öğreniyorum..."></textarea>
+
+      <div class="record-box">
+        <span id="recStatus" style="font-size:0.82rem; color:#cbd5e1;">🎙️ İstersen 5 sn ses teyidi ekle</span>
+        <button type="button" class="rec-btn" id="recBtn" onclick="toggleRecording()">Kaydet</button>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:12px;">
+        <input type="checkbox" id="cOnce" /> 🔥 Tek Dinlemelik Olsun (Dinlenince patlar)
+      </label>
+
+      <button class="primary-btn" style="margin-top:14px;" onclick="publishBubble()">Baloncuğu Havuza Sal 🚀</button>
+    </div>
+  </div>
+
+  <!-- Eşleşme Ekranı -->
+  <div class="modal-overlay" id="matchModal">
+    <div class="modal-card" style="text-align:center;">
+      <button class="close-btn" onclick="document.getElementById('matchModal').style.display='none'">×</button>
+      <div style="font-size:3.2rem; margin-bottom:8px;">💥🎉💫</div>
+      <h2 style="margin-bottom:6px;">Baloncuk Patladı & Vibe Tuttu!</h2>
+      <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:16px;" id="matchInfo">
+        Ortak ruh haliniz için AI Asistan bir şarkı eşleştirdi.
+      </p>
+      <button class="primary-btn" onclick="openChatRoom()">💬 Sohbete Başla</button>
+    </div>
+  </div>
+
+  <!-- Özel Sohbet Odası (Mesaj Kutusu) -->
+  <div class="modal-overlay" id="chatModal">
+    <div class="modal-card">
+      <button class="close-btn" onclick="document.getElementById('chatModal').style.display='none'">×</button>
+      <div class="chat-header">
+        <div class="chat-avatar">🎧</div>
+        <div>
+          <h3 id="chatPartnerName" style="font-size:1.05rem;">@Kullanici</h3>
+          <span id="chatStatus" style="font-size:0.75rem; color:#4ade80;">● Çevrimiçi — Vibe Eşleşmesi</span>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Mesajını yaz..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pool = document.getElementById('pool');
+    let activeBubble = null;
+    let currentChatPartner = null;
+    let matchedCount = 0;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudioUrl = null;
+
+    let bubblesData = [
+      { id: 1, user: '@KutuphaneMagduru', mood: 'komik', music: '🎻 Dramatik Keman', text: 'Kahve içmekten kalbim tekno müzik çalıyor ama hala 1. sayfadayım...', once: false, x: 14, y: 16, size: 155 },
+      { id: 2, user: '@GeceYolcusu34', mood: 'gece', music: '🌧️ Yağmur & Lo-fi Piyano', text: 'Otobüste cam kenarında boş boş dışarıyı izleme saati gelmiştir.', once: true, x: 44, y: 12, size: 165 },
+      { id: 3, user: '@SirkKacgini', mood: 'komik', music: '🎪 Sirk Müziği (Komik)', text: 'Hocanın "bu çok kolay çıkar" dediği soruya boş kağıt verdim.', once: true, x: 73, y: 20, size: 150 },
+      { id: 4, user: '@MaviBulut', mood: 'melankolik', music: '🎷 Gece Yarısı Caz', text: 'Bazen sadece birinin "ben de aynı hissediyorum" demesine ihtiyacın olur.', once: false, x: 24, y: 50, size: 160 },
+      { id: 5, user: '@EnerjiPatlamasi', mood: 'enerjik', music: '⚡ Synthwave Beat', text: 'Sunum bitti, üzerimden 10 ton yük kalktı! Kutlama şarkısı önerin!', once: false, x: 60, y: 48, size: 155 },
+    {
+    id: 999,
+    user: '🎁 Kahve Dünyası (Sürpriz)',
+    song: 'Yağmur & Lo-Fi Akustik',
+    mood: 'gece',
+    music: 'Sıcak Kahve & Yağmur Sesi',
+    text: 'Yağmurlu havada modunu yükseltecek bir mola! Duygunu oyla, +50 VibePuan ve %20 kahve kodunu kap.',
+    isBrand: true,
+    couponCode: 'VIBE20KAHVE',
+    rewardText: '🎉 Tebrikler! Duygu oylamanla +50 VibePuan ve tüm kahvelerde geçerli %20 indirim kazandın!',
+once: false,
+x: 42,
+y: 72,
+size: 165
+  }
+    ];
+ 
+
+    const moodColors = {
+      komik: 'var(--komik)',
+      melankolik: 'var(--melankolik)',
+      gece: 'var(--gece)',
+      enerjik: 'var(--enerjik)'
+    };
+
+    function playSynthBg(mood) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = mood === 'komik' ? 'triangle' : 'sine';
+        const freqs = { komik: [330, 392, 494], melankolik: [220, 261, 329], gece: [196, 246, 293], enerjik: [440, 554, 659] };
+        const notes = freqs[mood] || [261, 329, 392];
+        osc.frequency.setValueAtTime(notes[0], ctx.currentTime);
+        osc.frequency.setValueAtTime(notes[1], ctx.currentTime + 0.35);
+        osc.frequency.setValueAtTime(notes[2], ctx.currentTime + 0.7);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    function renderBubbles() {
+      pool.innerHTML = '';
+      bubblesData.forEach((b, index) => {
+        const el = document.createElement('div');
+        el.className = 'bubble';
+        el.id = 'bubble-' + b.id;
+        el.style.background = moodColors[b.mood];
+        el.style.width = b.size + 'px';
+        el.style.height = b.size + 'px';
+        el.style.left = b.x + '%';
+        el.style.top = b.y + '%';
+        el.style.animationDelay = (index * 0.9) + 's';
+
+        el.innerHTML = `
+          ${b.once ? '<div class="once-badge">🔥 1 Kez Dinle</div>' : ''}
+          <div class="bubble-user">${b.user}</div>
+          <div style="font-size:1.35rem;">${b.audioUrl ? '🎙️' : '💬'}</div>
+          <div class="bubble-tag">${b.music.split(' ')[0]} ${b.mood.toUpperCase()}</div>
+        `;
+        el.onclick = () => openBubble(b);
+        pool.appendChild(el);
+      });
+    }
+
+    function popAndRemoveBubble(bubbleId, callback) {
+      const el = document.getElementById('bubble-' + bubbleId);
+      if (el) el.classList.add('popping');
+      setTimeout(() => {
+        bubblesData = bubblesData.filter(item => item.id !== bubbleId);
+        renderBubbles();
+        if (callback) callback();
+      }, 480);
+    }
+
+   
+  // Şarkı bazlı ortak istatistik havuzu (Aynı şarkıyı açan herkes güncel veriyi görür)
+const songStatsDB = {};
+
+function getSongKey(b) {
+  return (b.song || 'Genel Şarkı').trim().toLowerCase();
+}
+
+function getBubbleEmotions(b) {
+  const key = getSongKey(b);
+  if (!songStatsDB[key]) {
+    const presets = {
+      komik: { komik: 68, huzun: 7, huzur: 10, enerji: 15 },
+      melankolik: { komik: 5, huzun: 64, huzur: 23, enerji: 8 },
+      gece: { komik: 8, huzun: 24, huzur: 58, enerji: 10 },
+      enerjik: { komik: 18, huzun: 4, huzur: 8, enerji: 70 }
+    };
+    songStatsDB[key] = { ...(presets[b.mood] || { komik: 25, huzun: 25, huzur: 25, enerji: 25 }) };
+  }
+  return songStatsDB[key];
+}
+
+function renderEmotionBars(b) {
+  const em = getBubbleEmotions(b);
+  const total = em.komik + em.huzun + em.huzur + em.enerji;
+  const p = {
+    komik: Math.round((em.komik / total) * 100),
+    huzun: Math.round((em.huzun / total) * 100),
+    huzur: Math.round((em.huzur / total) * 100),
+    enerji: Math.round((em.enerji / total) * 100)
+  };
+
+  const items = [
+    { label: '😂 Komik / Neşeli', val: p.komik, color: '#facc15' },
+    { label: '🌧️ Hüzün / Melankoli', val: p.huzun, color: '#38bdf8' },
+    { label: '🌙 Huzur / Gece Modu', val: p.huzur, color: '#c084fc' },
+    { label: '⚡ Yüksek Enerji', val: p.enerji, color: '#f472b6' }
+  ];
+
+  document.getElementById('emotionBars').innerHTML = items.map(i => `
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:2px;">
+        <span>${i.label}</span>
+        <strong>%${i.val}</strong>
+      </div>
+      <div style="width:100%; height:6px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden;">
+        <div style="width:${i.val}%; height:100%; background:${i.color}; transition:width 0.3s;"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function voteEmotion(type) {
+  if (!activeBubble) return;
+  const em = getBubbleEmotions(activeBubble);
+  em[type] += 8;
+  renderEmotionBars(activeBubble);
+}
+
+function openBubble(b) {
+  activeBubble = b;
+  document.getElementById('vUser').innerText = b.user;
+  document.getElementById('vSongTitle').innerText = '🎧 Dinlenen Şarkı: ' + (b.song || 'Belirtilmedi');
+  document.getElementById('vMusic').innerText = '🎵 Arka Fon: ' + b.music;
+  document.getElementById('vText').innerText = b.text || '🎙️ Sesli ruh hali teyidi';
+  
+  renderEmotionBars(b);
+
+  const audioEl = document.getElementById('vAudio');
+  if (b.audioUrl) {
+    audioEl.src = b.audioUrl;
+    audioEl.style.display = 'block';
+  } else {
+    audioEl.style.display = 'none';
+  }
+
+  playSynthBg(b.mood);
+  document.getElementById('viewModal').style.display = 'flex';
+}
+
+    function closeViewModal() {
+      document.getElementById('viewModal').style.display = 'none';
+      document.getElementById('vAudio').pause();
+      if (activeBubble && activeBubble.once) {
+        popAndRemoveBubble(activeBubble.id);
+      }
+    }
+function skipBubble() {
+  if (!activeBubble) return;
+  const skippedUser = activeBubble.user;
+  const skippedId = activeBubble.id;
+  document.getElementById('viewModal').style.display = 'none';
+  document.getElementById('vAudio').pause();
+
+  popAndRemoveBubble(skippedId, () => {
+    document.getElementById('aiText').innerHTML = `💥 <strong>${skippedUser}</strong> ile vibe tutmadı, balon patlatıldı!`;
+  });
+  }
+
+
+function triggerMatch() {
+  if (!activeBubble) return;
+
+  // Eğer tıklanan balon Sürpriz Marka Balonu ise ödül & kupon ekranı aç
+  if (activeBubble.isBrand) {
+    const matchedId = activeBubble.id;
+    document.getElementById('viewModal').style.display = 'none';
+    matchedCount++;
+    document.getElementById('matchCount').innerText = matchedCount;
+    document.getElementById('matchInfo').innerHTML = `
+      ${activeBubble.rewardText}<br><br>
+      <div style="background:rgba(251,191,36,0.15); border:1px dashed #fbbf24; padding:10px; border-radius:10px; color:#fbbf24; font-weight:800; font-size:1.1rem; letter-spacing:1px;">
+        KUPON KODUN: ${activeBubble.couponCode}
+      </div>
+    `;
+    document.getElementById('matchModal').style.display = 'flex';
+    popAndRemoveBubble(matchedId);
+    return;
+  }
+
+  // Normal kullanıcı balonları için eski akış devam eder...
+  currentChatPartner = { ...activeBubble };
+  const matchedId = activeBubble.id;
+  document.getElementById('viewModal').style.display = 'none';
+  matchedCount++;
+  document.getElementById('matchCount').innerText = matchedCount;
+  document.getElementById('matchInfo').innerText = `${currentChatPartner.user} ile frekansınız tuttu (%94 Uyum)! Balon patladı, özel sohbet odası açıldı.`;
+  document.getElementById('matchModal').style.display = 'flex';
+  openChatRoom();
+  popAndRemoveBubble(matchedId);
+}
+ function openChatRoom() {
+  document.getElementById('matchModal').style.display = 'none';
+  if (!currentChatPartner) return;
+
+  document.getElementById('chatPartnerName').innerText = currentChatPartner.user;
+  const box = document.getElementById('chatMessages');
+  box.innerHTML = `
+    <div class="msg-system">🎵 AI Ortak Fon Müziği: ${currentChatPartner.music}</div>
+    <div class="msg them">Selam! Baloncuğumu yakalamışsın, aynı kafada olmamıza çok sevindim 😊</div>
+  `;
+  document.getElementById('chatModal').style.display = 'flex';
+  document.getElementById('chatInput').focus();
+} 
+    
+
+    function openLastChat() {
+      if (!currentChatPartner) {
+        alert('Henüz kimseyle eşleşmedin! Havuzdaki bir baloncuğa tıklayıp "Vibe Tuttu" diyerek sohbet başlatabilirsin.');
+        return;
+      }
+      document.getElementById('chatModal').style.display = 'flex';
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('chatMessages');
+      const myMsg = document.createElement('div');
+      myMsg.className = 'msg me';
+      myMsg.innerText = text;
+      box.appendChild(myMsg);
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      const statusEl = document.getElementById('chatStatus');
+      statusEl.innerText = '✍️ yazıyor...';
+
+      setTimeout(() => {
+        const replies = [
+          'Hahaha kesinlikle katılıyorum! Bu arada AI robotun önerdiği şarkıyı açtım bile 🎧',
+          'Tam olarak benim ruh halimi özetledin şu an 😂',
+          'İyi ki baloncuğa tıklamışsın, kafa dengi birini bulmak güzel oldu!'
+        ];
+        const replyMsg = document.createElement('div');
+        replyMsg.className = 'msg them';
+        replyMsg.innerText = replies[Math.floor(Math.random() * replies.length)];
+        box.appendChild(replyMsg);
+        box.scrollTop = box.scrollHeight;
+        statusEl.innerText = '● Çevrimiçi — Vibe Eşleşmesi';
+      }, 1100);
+    }
+
+    /* --- MINI AI ROBOT SOHBET MANTIĞI --- */
+    function toggleAiChat() {
+      const panel = document.getElementById('aiChatPanel');
+      const isOpen = panel.style.display === 'flex';
+      panel.style.display = isOpen ? 'none' : 'flex';
+      if (!isOpen) {
+        document.getElementById('aiUserInput').focus();
+      }
+    }
+
+    function quickAskAi(text) {
+      document.getElementById('aiUserInput').value = text;
+      sendToAi();
+    }
+
+    function sendToAi() {
+      const input = document.getElementById('aiUserInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const log = document.getElementById('aiChatLog');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'ai-msg user';
+      userBubble.innerText = text;
+      log.appendChild(userBubble);
+      input.value = '';
+      log.scrollTop = log.scrollHeight;
+
+      // Düşünme efekti
+      const typing = document.createElement('div');
+      typing.className = 'ai-msg bot';
+      typing.innerHTML = '<em>Duygu analizi yapılıyor... ✨</em>';
+      log.appendChild(typing);
+      log.scrollTop = log.scrollHeight;
+
+      setTimeout(() => {
+        const lower = text.toLowerCase();
+        let reply = '';
+
+        if (lower.includes('üzgün') || lower.includes('hüzün') || lower.includes('ağla') || lower.includes('yağmur') || lower.includes('dert') || lower.includes('kötü')) {
+          reply = '🌧️ Modunu yakaladım... Sana önerim: <strong>"Yalın - Halbuki"</strong> veya <strong>"Sezen Aksu - Tükeneceğiz"</strong>.<br>💡 Havuzda <strong>@MaviBulut</strong> da seninle %92 aynı frekansta!';
+        } else if (lower.includes('sınav') || lower.includes('vize') || lower.includes('ders') || lower.includes('uykusuz') || lower.includes('stres') || lower.includes('kahve')) {
+          reply = '☕ Tam bir kütüphane kaosu tespit edildi! Sana önerim: <strong>"Lo-fi Study Beats"</strong> veya komiklik olsun diye <strong>"Sirk Müziği"</strong>.<br>💡 <strong>@KutuphaneMagduru</strong> seninle aynı kaderi paylaşıyor!';
+        } else if (lower.includes('mutlu') || lower.includes('enerji') || lower.includes('dans') || lower.includes('harika') || lower.includes('süper') || lower.includes('kutla')) {
+          reply = '⚡ Enerjin tavan yapmış! Sana önerim: <strong>"Daft Punk - Get Lucky"</strong> veya <strong>"Tarkan - Şımarık"</strong>.<br>💡 Havuzdaki pembe <strong>@EnerjiPatlamasi</strong> baloncuğuna mutlaka bak!';
+        } else if (lower.includes('gece') || lower.includes('uyku') || lower.includes('yol') || lower.includes('otobüs') || lower.includes('yıldız')) {
+          reply = '🌙 Gece yolculuğu modu aktif! Sana önerim: <strong>"M83 - Midnight City"</strong>.<br>💡 <strong>@GeceYolcusu34</strong> ile %95 uyumlusun!';
+        } else {
+          reply = '🎧 Yazdığın kelimelerden samimi ve özgün bir vibe aldım! Sana önerim: <strong>"Teoman - Gemiler"</strong>.<br>💡 İstersen "+" butonuna basıp bu ruh halini baloncuğa dönüştür, eşleşmeleri yakala!';
+        }
+
+        typing.innerHTML = reply;
+        log.scrollTop = log.scrollHeight;
+        document.getElementById('aiText').innerHTML = '🎧 Sana özel şarkını seçtim! Sohbet kutusundan bakabilirsin.';
+      }, 850);
+    }
+
+    function openCreateModal() {
+      recordedAudioUrl = null;
+      document.getElementById('recStatus').innerText = '🎙️ İstersen 5 sn ses teyidi ekle';
+      document.getElementById('createModal').style.display = 'flex';
+    }
+
+    function closeCreateModal() {
+      document.getElementById('createModal').style.display = 'none';
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById('recBtn');
+      const status = document.getElementById('recStatus');
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            recordedAudioUrl = URL.createObjectURL(blob);
+            status.innerText = '✅ Ses teyidi kaydedildi!';
+          };
+          mediaRecorder.start();
+          btn.innerText = 'Durdur';
+          status.innerText = '🔴 Kaydediliyor... Konuşabilirsin';
+        } catch (err) {
+          status.innerText = '⚠️ Mikrofon izni verilmedi (Yazı ile devam edebilirsin)';
+        }
+      } else {
+        mediaRecorder.stop();
+        btn.innerText = 'Kaydet';
+      }
+    }
+
+    function publishBubble() {
+      const user = document.getElementById('cUser').value.trim() || '@Anonim';
+      const mood = document.getElementById('cMood').value;
+      const music = document.getElementById('cMusic').value;
+      const text = document.getElementById('cText').value.trim();
+      const once = document.getElementById('cOnce').checked;
+
+      if (!text && !recordedAudioUrl) {
+        alert('Lütfen kısa bir yazı yaz veya ses kaydı bırak!');
+        return;
+      }
+
+      bubblesData.push({
+        id: Date.now(),
+        user,
+        mood,
+        music,
+        text,
+        audioUrl: recordedAudioUrl,
+        once,
+        x: Math.floor(Math.random() * 65) + 12,
+        y: Math.floor(Math.random() * 52) + 14,
+        size: 160
+      });
+
+      renderBubbles();
+      closeCreateModal();
+      updateAiRobot(mood);
+    }
+
+    function updateAiRobot(mood) {
+      const aiText = document.getElementById('aiText');
+      aiText.innerHTML = '🤖 <em>Ruh halin analiz ediliyor...</em>';
+      setTimeout(() => {
+        const recs = {
+          komik: '😂 Kaotik enerjini yakaladım! Önerim: <strong>"Yalın - Halbuki"</strong> veya arkaya <strong>Sirk Müziği</strong>!',
+          melankolik: '🌧️ Modunu anladım. Sana <strong>"Lo-fi Yağmur & Piyano"</strong> eşliğinde sakin bir parça seçtim!',
+          gece: '🌙 Gece kafası tespit edildi! Önerilen parça: <strong>"Midnight City (Slowed)"</strong>.',
+          enerjik: '⚡ Enerjin tavan! Önerilen parça: <strong>"Daft Punk - Get Lucky"</strong>.'
+        };
+        aiText.innerHTML = recs[mood];
+      }, 900);
+    }
+
+    function showSecurityAlert() {
+      const alertBox = document.getElementById('securityAlert');
+      alertBox.style.display = 'block';
+      setTimeout(() => { alertBox.style.display = 'none'; }, 3200);
+    }
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'PrintScreen') showSecurityAlert();
+    });
+
+    renderBubbles();
+  </script>
+</body>
+</html>
